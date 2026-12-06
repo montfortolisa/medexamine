@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedExamine — The Ultimate Medical Exam Prep Tool</title>
+  <meta name="description" content="Master your medical exams with advanced UWorld-style MCQs and a comprehensive suite of study tools." />
+  <meta name="theme-color" content="#6ab4f0" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        container: {
+          center: true,
+          padding: '1.5rem',
+          screens: { '2xl': '1400px' },
+        },
+        extend: {
+          fontFamily: {
+            body: ['Inter', 'sans-serif'],
+            headline: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            border: 'hsl(var(--border))',
+            input: 'hsl(var(--input))',
+            ring: 'hsl(var(--ring))',
+            background: 'hsl(var(--background))',
+            foreground: 'hsl(var(--foreground))',
+            primary: {
+              DEFAULT: 'hsl(var(--primary))',
+              foreground: 'hsl(var(--primary-foreground))',
+            },
+            secondary: {
+              DEFAULT: 'hsl(var(--secondary))',
+              foreground: 'hsl(var(--secondary-foreground))',
+            },
+            muted: {
+              DEFAULT: 'hsl(var(--muted))',
+              foreground: 'hsl(var(--muted-foreground))',
+            },
+            accent: {
+              DEFAULT: 'hsl(var(--accent))',
+              foreground: 'hsl(var(--accent-foreground))',
+            },
+            destructive: {
+              DEFAULT: 'hsl(var(--destructive))',
+              foreground: 'hsl(var(--destructive-foreground))',
+            },
+            card: {
+              DEFAULT: 'hsl(var(--card))',
+              foreground: 'hsl(var(--card-foreground))',
+            },
+          },
+          borderRadius: {
+            lg: '0.5rem',
+            md: 'calc(0.5rem - 2px)',
+            sm: 'calc(0.5rem - 4px)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --background: 210 30% 96%;
+      --foreground: 224 71.4% 4.1%;
+      --card: 0 0% 100%;
+      --card-foreground: 224 71.4% 4.1%;
+      --primary: 207 82% 68%;
+      --primary-foreground: 224 71.4% 4.1%;
+      --secondary: 210 40% 96.1%;
+      --secondary-foreground: 210 40% 9.8%;
+      --muted: 210 40% 96.1%;
+      --muted-foreground: 215.4 16.3% 46.9%;
+      --accent: 174 63% 37%;
+      --accent-foreground: 0 0% 100%;
+      --destructive: 0 84.2% 60.2%;
+      --destructive-foreground: 0 0% 100%;
+      --border: 214.3 31.8% 91.4%;
+      --input: 214.3 31.8% 91.4%;
+      --ring: 207 82% 68%;
+    }
+    .dark {
+      --background: 0 0% 20%;
+      --foreground: 0 0% 98%;
+      --card: 0 0% 20%;
+      --card-foreground: 0 0% 98%;
+      --primary: 207 82% 68%;
+      --primary-foreground: 224 71.4% 4.1%;
+      --secondary: 0 0% 25.1%;
+      --secondary-foreground: 0 0% 98%;
+      --muted: 0 0% 25.1%;
+      --muted-foreground: 0 0% 63.9%;
+      --accent: 174 63% 37%;
+      --accent-foreground: 0 0% 98%;
+      --destructive: 0 62.8% 30.6%;
+      --destructive-foreground: 0 0% 98%;
+      --border: 0 0% 25.1%;
+      --input: 0 0% 25.1%;
+      --ring: 207 82% 68%;
+    }
+    * { border-color: hsl(var(--border)); }
+    body {
+      background-color: hsl(var(--background));
+      color: hsl(var(--foreground));
+      font-family: 'Inter', sans-serif;
+    }
+    .bg-dot-grid {
+      background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .keyword-term {
+      color: hsl(var(--primary));
+      text-decoration: underline dotted;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-spin { animation: spin 1s linear infinite; }
+  </style>
+</head>
+<body class="font-body antialiased min-h-screen flex flex-col relative">
+  <div class="fixed inset-0 -z-10 bg-background bg-dot-grid pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur">
+    <div class="container flex h-14 max-w-screen-2xl items-center justify-between">
+      <div class="flex items-center gap-2">
+        <svg class="h-6 w-6 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/><path d="m9 10 2 2 4-4"/></svg>
+        <span class="text-2xl font-bold font-headline text-foreground">MedExamine</span>
+      </div>
+      <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-muted-foreground">
+        <a href="#quiz-generator" class="hover:text-foreground transition-colors">Quiz Generator</a>
+        <a href="#keyword-explainer" class="hover:text-foreground transition-colors">Term Explorer</a>
+        <a href="#document-interpreter" class="hover:text-foreground transition-colors">Documents</a>
+        <a href="#image-interpreter" class="hover:text-foreground transition-colors">Imaging</a>
+        <a href="#lab-value-interpreter" class="hover:text-foreground transition-colors">Labs</a>
+        <a href="#drug-formulary" class="hover:text-foreground transition-colors">Formulary</a>
+      </nav>
+      <button id="theme-toggle" type="button" aria-label="Toggle theme" class="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-muted transition-colors">
+        <svg id="icon-sun" class="h-5 w-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="icon-moon" class="h-5 w-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- Hero -->
+    <section class="w-full py-12 md:py-20 lg:py-24">
+      <div class="container px-4 md:px-6 text-center space-y-4">
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl font-headline text-foreground">
+          The Ultimate Medical Exam Prep Tool
+        </h1>
+        <p class="mx-auto max-w-[700px] text-muted-foreground md:text-xl">
+          Generate unlimited, UWorld-style MCQs tailored to your exact needs. Dive deep into complex topics, interpret clinical data, and master the core sciences with our advanced study suite.
+        </p>
+        <p class="mx-auto max-w-[700px] text-xs text-muted-foreground">
+          For education only, not for diagnosis or treatment. Uploads are analysed by AI and are not stored; remove patient names and other identifiers before uploading.
+        </p>
+      </div>
+    </section>
+
+    <!-- 1. Quiz Generator -->
+    <section id="quiz-generator" class="w-full pb-16 md:pb-24">
+      <div id="quiz-root" class="container max-w-4xl"></div>
+    </section>
+
+    <!-- 2. Medical Term Explorer -->
+    <section id="keyword-explainer" class="w-full pb-16 md:pb-24">
+      <div class="container max-w-4xl">
+        <div class="rounded-lg border bg-card text-card-foreground shadow-lg transition-shadow hover:shadow-xl">
+          <div class="p-6 text-center space-y-1.5">
+            <h2 class="font-headline text-3xl font-semibold">Medical Term Explorer</h2>
+            <p class="text-muted-foreground">Enter any medical keyword to get a concise, expert-level explanation.</p>
+          </div>
+          <div class="p-6 pt-0 space-y-6">
+            <form id="keyword-form" class="space-y-4">
+              <div>
+                <label for="keyword-input" class="block text-sm font-medium mb-2">Medical Term</label>
+                <div class="relative">
+                  <input id="keyword-input" type="text" required minlength="2" placeholder="e.g., Mitochondria, Glycolysis, Schizophrenia"
+                    class="flex h-10 w-full rounded-md border bg-background px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+                  <button type="button" data-voice-target="keyword-input" class="voice-btn hidden absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-primary" aria-label="Voice typing">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" id="keyword-submit" class="inline-flex w-full h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
+                Explain Term
+              </button>
+            </form>
+            <div id="keyword-output"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Document Interpreter -->
+    <section id="document-interpreter" class="w-full pb-16 md:pb-24">
+      <div class="container max-w-4xl">
+        <div class="rounded-lg border bg-card text-card-foreground shadow-lg transition-shadow hover:shadow-xl">
+          <div class="p-6 text-center space-y-1.5">
+            <h2 class="font-headline text-3xl font-semibold">Document Interpreter</h2>
+            <p class="text-muted-foreground">Upload a document (.pdf, .txt) for a quick summary, key points, and to ask specific questions.</p>
+          </div>
+          <div class="p-6 pt-0 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div class="space-y-4">
+              <div id="doc-dropzone" class="h-40 rounded-lg border-2 border-dashed border-muted-foreground/30 flex flex-col items-center justify-center text-center cursor-pointer hover:border-primary transition-colors p-4">
+                <input id="doc-file-input" type="file" accept="application/pdf,text/plain,.pdf,.txt" class="hidden" />
+                <p id="doc-file-label" class="font-semibold text-muted-foreground text-sm">Click to upload a document (.pdf, .txt)</p>
+              </div>
+              <div>
+                <label for="doc-question" class="block text-sm font-medium mb-2">Ask a question about the document (Optional)</label>
+                <div class="relative">
+                  <textarea id="doc-question" rows="3" placeholder="e.g., What was the primary outcome of the study?"
+                    class="flex w-full rounded-md border bg-background px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-ring"></textarea>
+                  <button type="button" data-voice-target="doc-question" class="voice-btn hidden absolute right-2 top-2 h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-primary" aria-label="Voice typing">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                  </button>
+                </div>
+              </div>
+              <button type="button" id="doc-submit" disabled class="inline-flex w-full h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
+                Interpret Document
+              </button>
+            </div>
+            <div id="doc-output" class="min-h-[16rem] rounded-lg bg-muted/30 border-2 border-dashed border-muted-foreground/30 flex items-center justify-center p-4 text-center text-muted-foreground text-sm">
+              The interpretation will appear here.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Medical Image Interpreter -->
+    <section id="image-interpreter" class="w-full pb-16 md:pb-24">
+      <div class="container max-w-4xl">
+        <div class="rounded-lg border bg-card text-card-foreground shadow-lg transition-shadow hover:shadow-xl">
+          <div class="p-6 text-center space-y-1.5">
+            <h2 class="font-headline text-3xl font-semibold">Medical Image Interpreter</h2>
+            <p class="text-muted-foreground">Upload a medical image (e.g., X-ray, CT scan, histology slide) for a detailed interpretation.</p>
+          </div>
+          <div class="p-6 pt-0 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div class="space-y-4">
+              <div id="img-dropzone" class="h-64 rounded-lg border-2 border-dashed border-muted-foreground/30 flex flex-col items-center justify-center text-center cursor-pointer hover:border-primary transition-colors overflow-hidden p-2">
+                <input id="img-file-input" type="file" accept="image/*" class="hidden" />
+                <div id="img-preview-container" class="w-full h-full flex items-center justify-center text-muted-foreground text-sm">
+                  Click to upload an image (PNG, JPG, WEBP)
+                </div>
+              </div>
+              <div>
+                <label for="img-notes" class="block text-sm font-medium mb-2">Clinical Notes (Optional)</label>
+                <div class="relative">
+                  <textarea id="img-notes" rows="4" placeholder="e.g., 45-year-old male with persistent cough. Query pneumonia."
+                    class="flex w-full rounded-md border bg-background px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-ring"></textarea>
+                  <button type="button" data-voice-target="img-notes" class="voice-btn hidden absolute right-2 top-2 h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-primary" aria-label="Voice typing">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                  </button>
+                </div>
+              </div>
+              <button type="button" id="img-submit" disabled class="inline-flex w-full h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
+                Interpret Image
+              </button>
+            </div>
+            <div id="img-output" class="min-h-[16rem] rounded-lg bg-muted/30 border-2 border-dashed border-muted-foreground/30 flex items-center justify-center p-4 text-center text-muted-foreground text-sm">
+              The interpretation will appear here.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Lab Value Interpreter -->
+    <section id="lab-value-interpreter" class="w-full pb-16 md:pb-24">
+      <div class="container max-w-4xl">
+        <div class="rounded-lg border bg-card text-card-foreground shadow-lg transition-shadow hover:shadow-xl">
+          <div class="p-6 text-center space-y-1.5">
+            <h2 class="font-headline text-3xl font-semibold">Lab Value Interpreter</h2>
+            <p class="text-muted-foreground">Enter a lab test, upload an image of results, or both to get reference ranges and interpretations.</p>
+          </div>
+          <div class="p-6 pt-0 space-y-6">
+            <form id="lab-form" class="space-y-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                <div class="space-y-4">
+                  <div>
+                    <label for="lab-test-name" class="block text-sm font-medium mb-2">Lab Test Name (Optional)</label>
+                    <div class="relative">
+                      <input id="lab-test-name" type="text" placeholder="e.g., Serum Potassium"
+                        class="flex h-10 w-full rounded-md border bg-background px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+                      <button type="button" data-voice-target="lab-test-name" class="voice-btn hidden absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-primary" aria-label="Voice typing">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="lab-test-value" class="block text-sm font-medium mb-2">Value (Optional)</label>
+                    <div class="relative">
+                      <input id="lab-test-value" type="text" placeholder="e.g., 4.5"
+                        class="flex h-10 w-full rounded-md border bg-background px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+                      <button type="button" data-voice-target="lab-test-value" class="voice-btn hidden absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-primary" aria-label="Voice typing">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <span class="block text-sm font-medium mb-2">Or Upload Lab Result Image</span>
+                  <div id="lab-dropzone" class="h-36 rounded-lg border-2 border-dashed border-muted-foreground/30 flex items-center justify-center text-center cursor-pointer hover:border-primary transition-colors overflow-hidden p-2">
+                    <input id="lab-file-input" type="file" accept="image/*" class="hidden" />
+                    <div id="lab-preview-container" class="w-full h-full flex items-center justify-center text-muted-foreground text-sm">
+                      Click to upload an image
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" id="lab-submit" class="inline-flex w-full h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
+                Interpret
+              </button>
+            </form>
+            <div id="lab-output"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Drug Formulary Lookup -->
+    <section id="drug-formulary" class="w-full pb-16 md:pb-24">
+      <div class="container max-w-4xl">
+        <div class="rounded-lg border bg-card text-card-foreground shadow-lg transition-shadow hover:shadow-xl">
+          <div class="p-6 text-center space-y-1.5">
+            <h2 class="font-headline text-3xl font-semibold">Drug Formulary Lookup</h2>
+            <p class="text-muted-foreground">Enter a drug name and select a country to get relevant formulary information.</p>
+          </div>
+          <div class="p-6 pt-0 space-y-6">
+            <form id="drug-form" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+              <div>
+                <label for="drug-name-input" class="block text-sm font-medium mb-2">Drug Name</label>
+                <div class="relative">
+                  <input id="drug-name-input" type="text" required minlength="2" placeholder="e.g., Amoxicillin"
+                    class="flex h-10 w-full rounded-md border bg-background px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+                  <button type="button" data-voice-target="drug-name-input" class="voice-btn hidden absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-primary" aria-label="Voice typing">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="drug-country-select" class="block text-sm font-medium mb-2">Country</label>
+                <select id="drug-country-select" required class="flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+                  <option value="">Select a country</option>
+                  <option value="Nigeria">Nigeria</option>
+                  <option value="USA">USA</option>
+                  <option value="UK">UK</option>
+                  <option value="Ireland">Ireland</option>
+                  <option value="Australia">Australia</option>
+                  <option value="New Zealand">New Zealand</option>
+                  <option value="South Africa">South Africa</option>
+                </select>
+              </div>
+              <button type="submit" id="drug-submit" class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
+                Look Up
+              </button>
+            </form>
+            <div id="drug-output"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-8 md:py-12 border-t bg-background/50">
+    <div class="container max-w-screen-2xl grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="md:col-span-2 text-sm text-muted-foreground">
+        <h3 class="font-headline text-lg font-semibold text-foreground mb-3">About the Author &amp; Developer</h3>
+        <p class="text-base font-semibold text-foreground mb-1">
+          Dr Olisa Montfort Uche <span class="font-normal text-muted-foreground">MBBS, FMCPSych</span>
+        </p>
+        <div class="space-y-1">
+          <p>Consultant Neuro-Psychiatrist, Federal Neuropsychiatric Hospital Enugu, Nigeria.</p>
+          <p>Visiting Consultant and Clinical Head, Neuropsychiatric Hospital Nawfia, Nigeria.</p>
+          <p>Adjunct Lecturer 1, College of Medicine, Enugu State University of Science and Technology, Enugu, Nigeria.</p>
+          <p>Addiction Expert and Consultant Telepsychiatrist to several Mental Rehabilitation Centre in South East Nigeria.</p>
+          <p>Creator of MedExamine and other medical applications.</p>
+        </div>
+      </div>
+      <div class="text-sm text-muted-foreground">
+        <h3 class="font-headline text-lg font-semibold text-foreground mb-3">Contact &amp; Collaboration</h3>
+        <p>Dr. Olisa is available for collaboration on innovative medical technology projects.</p>
+        <p class="mt-2">
+          <span class="font-semibold text-foreground">Contact (Call/WhatsApp):</span><br />
+          +2348106487814
+        </p>
+      </div>
+    </div>
+    <div class="container max-w-screen-2xl mt-8 text-center text-xs text-muted-foreground">
+      <p>&copy; <span id="footer-year"></span> MedExamine. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Toast & Keyword Popover Containers -->
+  <button id="install-btn" type="button" class="hidden fixed bottom-4 left-4 z-50 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-lg">⬇ Install MedExamine</button>
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+  <div id="keyword-popover" class="hidden fixed z-50 w-80 max-w-[90vw] rounded-md border bg-card p-4 text-card-foreground shadow-lg text-sm"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Configure your backend API origin if hosted separately (e.g., "https://your-backend.example.com")
+      const API_BASE_URL = 'https://medquest-api.olisamontfortevaristus.workers.dev';
+
+      const FREE_QUESTION_LIMIT = 30;
+      const ACCESS_CODE = '1984';
+
+      const COURSES = [
+        { name: 'Anatomy', subtopics: [
+          { name: 'Gross Anatomy', concepts: ['Upper Limb', 'Lower Limb', 'Thorax', 'Abdomen', 'Pelvis & Perineum', 'Head & Neck', 'Back & Spine'] },
+          { name: 'Histology', concepts: ['Epithelial Tissue', 'Connective Tissue', 'Muscle Tissue', 'Nervous Tissue', 'Integumentary System', 'Cartilage and Bone'] },
+          { name: 'Embryology', concepts: ['Gametogenesis', 'Fertilization', 'Cleavage', 'Gastrulation', 'Neurulation', 'Fetal Development', 'Congenital Anomalies'] },
+          { name: 'Neuroanatomy', concepts: ['Spinal Cord', 'Brainstem', 'Cerebellum', 'Diencephalon', 'Cerebral Hemispheres', 'Cranial Nerves', 'Blood Supply of CNS'] },
+        ]},
+        { name: 'Biochemistry', subtopics: [
+          { name: 'Metabolism', concepts: ['Carbohydrate Metabolism', 'Lipid Metabolism', 'Protein & Amino Acid Metabolism', 'Nucleotide Metabolism', 'Metabolic Integration', "Kreb's Cycle"] },
+          { name: 'Molecular Biology', concepts: ['DNA Replication', 'Transcription', 'Translation', 'Gene Regulation', 'Recombinant DNA Technology', 'PCR'] },
+          { name: 'Enzymology', concepts: ['Enzyme Kinetics', 'Enzyme Inhibition', 'Regulation of Enzyme Activity', 'Coenzymes and Vitamins'] },
+          { name: 'Nutrition', concepts: ['Macronutrients', 'Micronutrients', 'Vitamins and Minerals', 'Nutritional Deficiencies'] },
+        ]},
+        { name: 'Physiology', subtopics: [
+          { name: 'General Physiology', concepts: ['Homeostasis', 'Cell-to-Cell Communication'] },
+          { name: 'Cellular Physiology', concepts: ['Membrane Transport', 'Action Potentials', 'Cell Signaling', 'Second Messenger Systems'] },
+          { name: 'Neurophysiology', concepts: ['Synaptic Transmission', 'Sensory Systems', 'Motor Systems', 'Autonomic Nervous System', 'Higher Brain Functions'] },
+          { name: 'Cardiovascular Physiology', concepts: ['Cardiac Cycle', 'ECG Interpretation', 'Blood Pressure Regulation', 'Cardiac Output', 'Hemodynamics'] },
+          { name: 'Respiratory Physiology', concepts: ['Gas Exchange', 'Lung Volumes and Capacities', 'Ventilation-Perfusion Matching', 'Control of Breathing'] },
+          { name: 'Renal Physiology', concepts: ['Glomerular Filtration', 'Tubular Reabsorption and Secretion', 'Acid-Base Balance', 'Hormonal Regulation'] },
+          { name: 'Gastrointestinal Physiology', concepts: ['Motility', 'Secretion', 'Digestion and Absorption', 'Liver Functions'] },
+          { name: 'Endocrine Physiology', concepts: ['Hypothalamic-Pituitary Axis', 'Thyroid Gland', 'Adrenal Gland', 'Pancreatic Hormones'] },
+          { name: 'Biostatistics and Research Methodology', concepts: ['Study Designs', 'Hypothesis Testing & P-values', 'Sensitivity, Specificity & Predictive Values', 'Measures of Central Tendency & Dispersion', 'Confidence Intervals & Error Types', 'Experimental Design & Ethics'] },
+          { name: 'Laboratory Techniques in Physiology', concepts: ['Patch-Clamp & Electrophysiology', 'Spirometry & Pulmonary Function Testing', 'Electrocardiography (ECG) & Hemodynamics', 'Electromyography (EMG) & Nerve Conduction', 'Spectrophotometry & Colorimetry', 'Isolated Organ Bath & Bioassays'] },
+        ]},
+        { name: 'Pathology', subtopics: [
+          { name: 'General Pathology', concepts: ['Inflammation & Repair', 'Neoplasia', 'Hemodynamic Disorders', 'Cell Injury & Adaptation', 'Immunopathology'] },
+          { name: 'Systemic Pathology', concepts: ['Cardiovascular Pathology', 'Respiratory Pathology', 'Gastrointestinal Pathology', 'Renal Pathology', 'Neuropathology', 'Endocrine Pathology'] },
+          { name: 'Clinical Pathology', concepts: ['Hematology', 'Clinical Chemistry', 'Microbiology', 'Blood Banking'] },
+        ]},
+        { name: 'Pharmacology', subtopics: [
+          { name: 'Pharmacokinetics', concepts: ['Absorption', 'Distribution', 'Metabolism', 'Excretion', 'Half-life', 'Bioavailability'] },
+          { name: 'Pharmacodynamics', concepts: ['Receptor Theory', 'Dose-Response Relationships', 'Signal Transduction', 'Agonists and Antagonists'] },
+          { name: 'Autonomic Pharmacology', concepts: ['Cholinergic Drugs', 'Adrenergic Drugs'] },
+          { name: 'Cardiovascular Pharmacology', concepts: ['Antihypertensives', 'Antiarrhythmics', 'Diuretics', 'Lipid-lowering drugs'] },
+          { name: 'Neuropharmacology', concepts: ['Antidepressants', 'Antipsychotics', 'Anxiolytics', 'Opioids'] },
+        ]},
+        { name: 'Pediatrics', subtopics: [
+          { name: 'Growth and Development', concepts: ['Developmental Milestones', 'Growth Charts', 'Puberty'] },
+          { name: 'Neonatology', concepts: ['Newborn Resuscitation', 'Prematurity', 'Neonatal Jaundice'] },
+          { name: 'Pediatric Infections', concepts: ['Common Childhood Illnesses', 'Vaccine-Preventable Diseases'] },
+          { name: 'Congenital Disorders', concepts: ['Genetic Syndromes', 'Congenital Heart Defects'] },
+        ]},
+        { name: 'Obstetrics and Gynaecology', subtopics: [
+          { name: 'Obstetrics', concepts: ['Antenatal Care', 'Labor and Delivery', 'Postpartum Complications', 'Medical Disorders in Pregnancy'] },
+          { name: 'Gynaecology', concepts: ['Menstrual Disorders', 'Pelvic Inflammatory Disease', 'Uterine Fibroids', 'Ovarian Cysts', 'Cervical Cancer'] },
+          { name: 'Family Planning', concepts: ['Contraception Methods', 'Infertility'] },
+        ]},
+        { name: 'Internal Medicine', subtopics: [
+          { name: 'Cardiology', concepts: ['Ischemic Heart Disease', 'Heart Failure', 'Arrhythmias'] },
+          { name: 'Pulmonology', concepts: ['Asthma', 'COPD', 'Pneumonia'] },
+          { name: 'Gastroenterology', concepts: ['Peptic Ulcer Disease', 'Inflammatory Bowel Disease', 'Hepatitis'] },
+          { name: 'Nephrology', concepts: ['Acute Kidney Injury', 'Chronic Kidney Disease', 'Glomerulonephritis'] },
+          { name: 'Endocrinology', concepts: ['Diabetes Mellitus', 'Thyroid Disorders', "Cushing's Syndrome"] },
+        ]},
+        { name: 'Surgery', subtopics: [
+          { name: 'General Surgery', concepts: ['Wound Healing', 'Surgical Infections', 'Trauma and Burns'] },
+          { name: 'Surgical Specialties', concepts: ['Orthopedics', 'Neurosurgery', 'Cardiothoracic Surgery', 'Urology'] },
+          { name: 'Anesthesiology', concepts: ['General Anesthesia', 'Regional Anesthesia', 'Preoperative Assessment'] },
+        ]},
+        { name: 'Psychiatry', subtopics: [
+          { name: 'Mood Disorders', concepts: ['Major Depressive Disorder', 'Bipolar Disorder'] },
+          { name: 'Anxiety Disorders', concepts: ['Generalized Anxiety Disorder', 'Panic Disorder', 'Phobias'] },
+          { name: 'Psychotic Disorders', concepts: ['Schizophrenia', 'Delusional Disorder'] },
+          { name: 'Substance Use Disorders', concepts: ['Alcohol Use Disorder', 'Opioid Use Disorder'] },
+        ]},
+        { name: 'Community Medicine', subtopics: [
+          { name: 'Epidemiology', concepts: ['Study Designs', 'Measures of Disease Frequency', 'Bias and Confounding'] },
+          { name: 'Biostatistics', concepts: ['Descriptive Statistics', 'Inferential Statistics', 'Hypothesis Testing'] },
+          { name: 'Public Health', concepts: ['Health Promotion', 'Disease Prevention', 'Health Policy'] },
+        ]},
+        { name: 'Dentistry', subtopics: [] },
+        { name: 'Neurosciences', subtopics: [] },
+        { name: 'Clinical Psychology and Psychotherapy', subtopics: [] },
+        { name: 'Biostatistics and Bioresearch', subtopics: [] },
+        { name: 'Medical Genetics', subtopics: [
+          { name: 'Patterns of Inheritance', concepts: ['Autosomal Dominant', 'Autosomal Recessive', 'X-Linked Inheritance', 'Mitochondrial Inheritance', 'Multifactorial Inheritance', 'Pedigree Analysis'] },
+          { name: 'Chromosomal & Cytogenetic Disorders', concepts: ['Numerical Abnormalities (Aneuploidy)', 'Structural Rearrangements', 'Microdeletion Syndromes', 'Karyotyping & FISH', 'Imprinting Disorders'] },
+          { name: 'Molecular Genetics & Diagnostics', concepts: ['Mutations & DNA Repair', 'PCR & Sequencing', 'Microarrays & GWAS', 'Epigenetics', 'Gene Therapy & CRISPR'] },
+          { name: 'Population & Biochemical Genetics', concepts: ['Hardy-Weinberg Equilibrium', 'Inborn Errors of Metabolism', 'Pharmacogenetics', 'Genetic Counseling & Prenatal Screening'] },
+          { name: 'Cancer Genetics', concepts: ['Oncogenes & Tumor Suppressors', 'Hereditary Cancer Syndromes', 'Two-Hit Hypothesis', 'DNA Mismatch Repair'] },
+        ]},
+        { name: 'Other (specify)', subtopics: [] },
+      ];
+
+      const EXAM_TYPES = [
+        { value: 'Undergraduate', label: 'Undergraduate' },
+        { value: 'Post-graduate', label: 'Post-graduate' },
+        { value: 'American-type board certification', label: 'American-type Board Certification' },
+        { value: 'UK-type board certification', label: 'UK-type Board Certification' },
+        { value: 'Canadian-type board certification', label: 'Canadian-type Board Certification' },
+        { value: 'Irish-type board certification', label: 'Irish-type Board Certification' },
+        { value: 'Nigerian-type board certification', label: 'Nigerian-type Board Certification' },
+        { value: 'New Zealand-type board certification', label: 'New Zealand-type Board Certification' },
+        { value: 'South African-type board', label: 'South African-type Board Certification' },
+        { value: 'Other (specify)', label: 'Other (specify)' },
+      ];
+
+      const PG_LEVELS = [
+        { value: "Master's", label: "Master's" },
+        { value: 'PhD', label: 'PhD' },
+      ];
+
+      const DIFFICULTIES = [
+        { value: 'Easy', label: 'Easy' },
+        { value: 'Moderate', label: 'Moderate' },
+        { value: 'Hard', label: 'Hard' },
+      ];
+
+      // --- Utilities ---
+      const escapeHtml = (str) =>
+        String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+
+      const safeStorageGet = (key, fallback = null) => {
+        try { return localStorage.getItem(key); } catch { return fallback; }
+      };
+
+      const safeStorageSet = (key, value) => {
+        try { localStorage.setItem(key, value); } catch {}
+      };
+
+      const genId = () =>
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `mcq-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+
+      function showToast(title, description, variant = 'default') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const isError = variant === 'destructive';
+        el.className = `pointer-events-auto rounded-md border p-4 shadow-lg transition-all ${
+          isError
+            ? 'bg-destructive text-destructive-foreground border-destructive'
+            : 'bg-card text-card-foreground border-border'
+        }`;
+        el.innerHTML = `<div class="font-semibold text-sm">${escapeHtml(title)}</div><div class="text-xs mt-1 opacity-90">${escapeHtml(description)}</div>`;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 5000);
+      }
+
+      async function callApi(path, payload) {
+        const res = await fetch(`${API_BASE_URL}${path}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(json.error || `Request failed with status ${res.status}. Ensure your backend API is running.`);
+        }
+        return json;
+      }
+
+      // --- Keyword Highlighting & Popover ---
+      function renderTextWithKeywords(text, keywords) {
+        if (!text) return '';
+        const valid = (keywords || []).filter((kw) => kw && kw.term && kw.term.trim() && kw.definition);
+        if (!valid.length) return escapeHtml(text).replace(/\n/g, '<br>');
+
+        const defMap = new Map(valid.map((kw) => [kw.term.trim().toLowerCase(), kw.definition]));
+        const escaped = [...new Set(valid.map((kw) => kw.term.trim()))]
+          .sort((a, b) => b.length - a.length)
+          .map((t) => t.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'));
+
+        const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
+        return text.split(regex).map((part) => {
+          const def = defMap.get(part.toLowerCase());
+          if (part && def) {
+            return `<span class="keyword-term" tabindex="0" data-definition="${escapeHtml(def)}">${escapeHtml(part)}</span>`;
+          }
+          return escapeHtml(part).replace(/\n/g, '<br>');
+        }).join('');
+      }
+
+      const popover = document.getElementById('keyword-popover');
+      document.addEventListener('click', (e) => {
+        const kwEl = e.target.closest('.keyword-term');
+        if (kwEl) {
+          e.stopPropagation();
+          popover.textContent = kwEl.getAttribute('data-definition') || '';
+          const rect = kwEl.getBoundingClientRect();
+          popover.style.left = `${Math.min(window.innerWidth - 336, Math.max(12, rect.left))}px`;
+          popover.style.top = `${Math.min(window.innerHeight - 140, rect.bottom + 8)}px`;
+          popover.classList.remove('hidden');
+          return;
+        }
+        if (!popover.contains(e.target)) popover.classList.add('hidden');
+      });
+
+      // --- Audio Helper (Backend TTS with Browser SpeechSynthesis Fallback) ---
+      function createListenButton(textProvider, label = 'Listen') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-muted transition-colors';
+        btn.textContent = label;
+        let speaking = false;
+        btn.addEventListener('click', () => {
+          const text = typeof textProvider === 'function' ? textProvider() : textProvider;
+          if (!text || !('speechSynthesis' in window)) {
+            showToast('Audio Unavailable', 'Speech synthesis is not supported in this browser.', 'destructive');
+            return;
+          }
+          if (speaking) {
+            window.speechSynthesis.cancel();
+            speaking = false;
+            btn.textContent = label;
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.onend = () => { speaking = false; btn.textContent = label; };
+          utterance.onerror = () => { speaking = false; btn.textContent = label; };
+          speaking = true;
+          btn.textContent = 'Stop Audio';
+          window.speechSynthesis.speak(utterance);
+        });
+        return btn;
+      }
+
+      // --- Theme & Footer Year ---
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+      const applyTheme = (t) => {
+        document.documentElement.classList.toggle('dark', t === 'dark');
+        safeStorageSet('medexamine-theme', t);
+      };
+      const savedTheme = safeStorageGet('medexamine-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+      });
+
+      // --- Voice Typing ---
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        document.querySelectorAll('.voice-btn').forEach((btn) => {
+          btn.classList.remove('hidden');
+          btn.classList.add('inline-flex');
+          btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.getAttribute('data-voice-target'));
+            if (!target) return;
+            const rec = new SpeechRec();
+            rec.lang = 'en-US';
+            rec.interimResults = false;
+            btn.classList.add('text-primary', 'animate-pulse');
+            rec.onresult = (ev) => {
+              const transcript = ev.results[ev.results.length - 1][0].transcript.trim();
+              target.value = transcript;
+              target.dispatchEvent(new Event('input'));
+              showToast('Text Captured', `Input set to: "${transcript}"`);
+            };
+            rec.onerror = () => showToast('Voice Recognition Error', 'Could not capture microphone audio.', 'destructive');
+            rec.onend = () => btn.classList.remove('text-primary', 'animate-pulse');
+            rec.start();
+          });
+        });
+      }
+
+      // --- Quiz State & Renderer ---
+      const quizState = {
+        selectedCourses: [],
+        customCourse: '',
+        selectedSubtopics: [],
+        customTopic: '',
+        selectedConcepts: [],
+        selectedExamTypes: [],
+        selectedPgLevels: [],
+        customExamType: '',
+        selectedDifficulties: [],
+        numQuestions: 5,
+        isLoading: false,
+        mcqs: [],
+        currentIndex: 0,
+        answers: [], // { questionIndex, selectedIndex, isCorrect, topic }
+        quizComplete: false,
+        showFlagged: false,
+        isLocked: false,
+        generatedCount: parseInt(safeStorageGet('medExamineGeneratedCount', '0'), 10) || 0,
+        hasUnlocked: safeStorageGet('medExamineHasUnlocked') === 'true',
+        flagged: (() => {
+          try {
+            const raw = JSON.parse(safeStorageGet('medExamineFlaggedQuestions', '[]'));
+            return Array.isArray(raw) ? raw : [];
+          } catch { return []; }
+        })(),
+      };
+
+      const quizRoot = document.getElementById('quiz-root');
+
+      function saveFlagged() {
+        safeStorageSet('medExamineFlaggedQuestions', JSON.stringify(quizState.flagged));
+      }
+
+      function toggleFlag(mcq) {
+        const exists = quizState.flagged.some((q) => q.id === mcq.id);
+        quizState.flagged = exists ? quizState.flagged.filter((q) => q.id !== mcq.id) : [...quizState.flagged, mcq];
+        saveFlagged();
+        renderQuiz();
+      }
+
+      function buildMultiSelect(id, label, items, selected, onChange, placeholder) {
+        const wrap = document.createElement('div');
+        wrap.className = 'relative';
+        const btnText = selected.length > 0 ? `${selected.length} selected` : placeholder;
+        wrap.innerHTML = `
+          <label class="block text-sm font-medium mb-2">${escapeHtml(label)}</label>
+          <button type="button" id="${id}-btn" class="flex h-10 w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-sm ${selected.length ? '' : 'text-muted-foreground'}">
+            <span>${escapeHtml(btnText)}</span>
+            <svg class="h-4 w-4 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="${id}-menu" class="hidden absolute z-30 mt-1 w-full max-h-64 overflow-y-auto rounded-md border bg-card p-2 shadow-lg space-y-1"></div>
+        `;
+        const btn = wrap.querySelector(`#${id}-btn`);
+        const menu = wrap.querySelector(`#${id}-menu`);
+
+        items.forEach((item) => {
+          const val = typeof item === 'string' ? item : item.value;
+          const lbl = typeof item === 'string' ? item : item.label;
+          const row = document.createElement('label');
+          row.className = 'flex items-center gap-3 p-2 rounded-md hover:bg-muted cursor-pointer text-sm';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = selected.includes(val);
+          cb.className = 'h-4 w-4 accent-primary';
+          cb.addEventListener('change', () => {
+            const next = cb.checked ? [...selected, val] : selected.filter((v) => v !== val);
+            onChange(next);
+          });
+          const span = document.createElement('span');
+          span.textContent = lbl;
+          row.append(cb, span);
+          menu.appendChild(row);
+        });
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('[id$="-menu"]').forEach((m) => { if (m !== menu) m.classList.add('hidden'); });
+          menu.classList.toggle('hidden');
+        });
+        menu.addEventListener('click', (e) => e.stopPropagation());
+        return wrap;
+      }
+
+      document.addEventListener('click', () => {
+        document.querySelectorAll('[id$="-menu"]').forEach((m) => m.classList.add('hidden'));
+      });
+
+      function renderQuiz() {
+        quizRoot.innerHTML = '';
+
+        if (quizState.isLocked) {
+          const card = document.createElement('div');
+          card.className = 'mx-auto max-w-md rounded-lg border bg-card p-6 shadow-lg space-y-4 text-center';
+          card.innerHTML = `
+            <h2 class="font-headline text-3xl font-semibold">Free Limit Reached</h2>
+            <p class="text-sm text-muted-foreground">You have used your ${FREE_QUESTION_LIMIT} free questions. Enter an access code to continue.</p>
+            <p class="text-sm text-muted-foreground">Contact author via Call/WhatsApp: <strong class="text-foreground">+2348106487814</strong></p>
+            <input id="access-code-input" type="text" placeholder="Enter your code" class="flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm" />
+            <button id="unlock-btn" class="w-full h-10 rounded-md bg-primary text-primary-foreground text-sm font-medium">Unlock Full Access</button>
+            <button id="unlock-back-btn" class="w-full h-10 rounded-md hover:bg-muted text-sm font-medium">Go Back</button>
+          `;
+          card.querySelector('#unlock-btn').addEventListener('click', () => {
+            if (card.querySelector('#access-code-input').value === ACCESS_CODE) {
+              quizState.hasUnlocked = true;
+              quizState.isLocked = false;
+              safeStorageSet('medExamineHasUnlocked', 'true');
+              showToast('Access Granted', 'You now have unlimited access.');
+              renderQuiz();
+            } else {
+              showToast('Incorrect Code', 'Please try again.', 'destructive');
+            }
+          });
+          card.querySelector('#unlock-back-btn').addEventListener('click', () => { quizState.isLocked = false; renderQuiz(); });
+          quizRoot.appendChild(card);
+          return;
+        }
+
+        if (quizState.quizComplete) {
+          const correct = quizState.answers.filter((a) => a.isCorrect).length;
+          const total = quizState.mcqs.length;
+          const pct = total ? Math.round((correct / total) * 100) : 0;
+          const weak = [...new Set(quizState.answers.filter((a) => !a.isCorrect).map((a) => a.topic))];
+          const card = document.createElement('div');
+          card.className = 'mx-auto max-w-2xl rounded-lg border bg-card p-6 shadow-lg space-y-6 text-center';
+          card.innerHTML = `
+            <h2 class="font-headline text-3xl font-semibold">Quiz Complete!</h2>
+            <p class="text-6xl font-bold text-primary">${pct}%</p>
+            <p class="text-lg font-semibold text-muted-foreground">${correct} of ${total} correct</p>
+            ${weak.length ? `<div class="rounded-md border p-4 text-left text-sm"><strong>Areas for Improvement:</strong><ul class="list-disc pl-5 mt-2">${weak.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul></div>` : ''}
+            <button id="start-over-btn" class="w-full h-11 rounded-md bg-primary text-primary-foreground font-medium">Start New Quiz</button>
+          `;
+          card.querySelector('#start-over-btn').addEventListener('click', () => {
+            quizState.mcqs = []; quizState.answers = []; quizState.quizComplete = false; renderQuiz();
+          });
+          quizRoot.appendChild(card);
+          return;
+        }
+
+        if (quizState.mcqs.length > 0) {
+          const mcq = quizState.mcqs[quizState.currentIndex];
+          const existingAns = quizState.answers.find((a) => a.questionIndex === quizState.currentIndex);
+          const answeredCount = quizState.answers.length;
+          const correctCount = quizState.answers.filter((a) => a.isCorrect).length;
+          const score = answeredCount ? Math.round((correctCount / answeredCount) * 100) : 0;
+          const isFlagged = quizState.flagged.some((q) => q.id === mcq.id);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'space-y-6';
+          wrap.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex justify-between text-sm font-medium">
+                <span class="text-muted-foreground">Progress: ${answeredCount} / ${quizState.mcqs.length}</span>
+                <span class="text-primary">Score: ${score}%</span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-secondary overflow-hidden">
+                <div class="h-full bg-primary transition-all" style="width:${(answeredCount / quizState.mcqs.length) * 100}%"></div>
+              </div>
+            </div>
+            <div class="rounded-lg border bg-card p-6 shadow-lg space-y-6">
+              <div class="flex justify-between items-start gap-4">
+                <div>
+                  <p class="text-sm text-muted-foreground">Question ${quizState.currentIndex + 1} of ${quizState.mcqs.length}</p>
+                  <h3 class="font-headline text-xl font-semibold mt-1">${escapeHtml(mcq.question)}</h3>
+                </div>
+                <button id="flag-btn" type="button" class="p-2 rounded-md hover:bg-muted ${isFlagged ? 'text-primary' : 'text-muted-foreground'}" aria-label="Flag question">★</button>
+              </div>
+              <div id="options-list" class="space-y-3"></div>
+              <div id="mcq-footer"></div>
+            </div>
+            <div class="flex justify-between items-center">
+              <button id="prev-q" type="button" class="h-10 px-4 rounded-md border text-sm font-medium disabled:opacity-50" ${quizState.currentIndex === 0 ? 'disabled' : ''}>Previous</button>
+              <button id="new-q" type="button" class="h-10 px-4 rounded-md bg-secondary text-secondary-foreground text-sm font-medium">Start New Quiz</button>
+              <button id="next-q" type="button" class="h-10 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"></button>
+            </div>
+          `;
+
+          wrap.querySelector('#flag-btn').addEventListener('click', () => toggleFlag(mcq));
+
+          let selectedIdx = existingAns ? existingAns.selectedIndex : null;
+          const optsEl = wrap.querySelector('#options-list');
+          (mcq.options || []).forEach((opt, idx) => {
+            const labelEl = document.createElement('label');
+            let stateCls = '';
+            if (existingAns) {
+              if (idx === mcq.correctAnswerIndex) stateCls = 'border-green-500 bg-green-500/10';
+              else if (idx === existingAns.selectedIndex) stateCls = 'border-destructive bg-destructive/10';
+            }
+            labelEl.className = `flex items-center gap-3 p-4 rounded-md border cursor-pointer ${stateCls}`;
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = `q-${mcq.id}`;
+            radio.checked = selectedIdx === idx;
+            radio.disabled = Boolean(existingAns);
+            radio.addEventListener('change', () => { selectedIdx = idx; submitBtn.disabled = false; });
+            const textSpan = document.createElement('span');
+            textSpan.className = 'text-base flex-1';
+            textSpan.textContent = opt;
+            labelEl.append(radio, textSpan);
+            optsEl.appendChild(labelEl);
+          });
+
+          const footerEl = wrap.querySelector('#mcq-footer');
+          const submitBtn = document.createElement('button');
+          submitBtn.type = 'button';
+          submitBtn.className = 'w-full h-10 rounded-md bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50';
+          submitBtn.textContent = 'Submit Answer';
+          submitBtn.disabled = selectedIdx === null;
+
+          if (!existingAns) {
+            submitBtn.addEventListener('click', () => {
+              if (selectedIdx === null) return;
+              quizState.answers.push({
+                questionIndex: quizState.currentIndex,
+                selectedIndex: selectedIdx,
+                isCorrect: selectedIdx === mcq.correctAnswerIndex,
+                topic: mcq.topic,
+              });
+              renderQuiz();
+            });
+            footerEl.appendChild(submitBtn);
+          } else {
+            const incOpts = (mcq.options || []).map((o, i) => ({ o, i })).filter((x) => x.i !== mcq.correctAnswerIndex);
+            const expBox = document.createElement('div');
+            expBox.className = 'space-y-4 pt-4 border-t';
+            const listenWrap = document.createElement('div');
+            listenWrap.appendChild(createListenButton(() =>
+              `${mcq.explanation?.correctExplanation || ''} ${(mcq.explanation?.incorrectExplanations || []).join(' ')}`, 'Listen to Explanation'
+            ));
+            expBox.appendChild(listenWrap);
+            expBox.innerHTML += `
+              <div>
+                <h4 class="font-headline font-semibold text-green-600 dark:text-green-400 mb-1">Correct Explanation</h4>
+                <div class="pl-4 border-l-2 border-green-500/30 text-sm">${renderTextWithKeywords(mcq.explanation?.correctExplanation, mcq.explanation?.keywords)}</div>
+              </div>
+              <div class="space-y-2">
+                <h4 class="font-headline font-semibold text-destructive mb-1">Incorrect Explanations</h4>
+                ${incOpts.map((item, idx) => {
+                  const txt = mcq.explanation?.incorrectExplanations?.[idx];
+                  return txt ? `<div class="pl-4 border-l-2 border-destructive/30 text-sm"><p class="font-semibold">${escapeHtml(item.o)}</p>${renderTextWithKeywords(txt, mcq.explanation?.keywords)}</div>` : '';
+                }).join('')}
+              </div>
+            `;
+            footerEl.appendChild(expBox);
+          }
+
+          wrap.querySelector('#prev-q').addEventListener('click', () => { quizState.currentIndex--; renderQuiz(); });
+          wrap.querySelector('#new-q').addEventListener('click', () => { quizState.mcqs = []; quizState.answers = []; renderQuiz(); });
+          const nextBtn = wrap.querySelector('#next-q');
+          const allAnswered = quizState.answers.length === quizState.mcqs.length;
+          if (quizState.currentIndex === quizState.mcqs.length - 1 && allAnswered) {
+            nextBtn.textContent = 'See Results';
+            nextBtn.addEventListener('click', () => { quizState.quizComplete = true; renderQuiz(); });
+          } else {
+            nextBtn.textContent = 'Next';
+            nextBtn.disabled = quizState.currentIndex === quizState.mcqs.length - 1;
+            nextBtn.addEventListener('click', () => { quizState.currentIndex++; renderQuiz(); });
+          }
+
+          quizRoot.appendChild(wrap);
+          return;
+        }
+
+        if (quizState.showFlagged) {
+          const card = document.createElement('div');
+          card.className = 'rounded-lg border bg-card p-6 shadow-lg space-y-6';
+          card.innerHTML = `
+            <div><h2 class="font-headline text-3xl font-semibold">Flagged Questions</h2><p class="text-sm text-muted-foreground">Review questions you've saved for later.</p></div>
+            <div id="flagged-list" class="space-y-4"></div>
+            <button id="back-setup" class="h-10 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium">Back to Quiz Setup</button>
+          `;
+          const list = card.querySelector('#flagged-list');
+          if (!quizState.flagged.length) {
+            list.innerHTML = `<p class="text-center text-muted-foreground py-8">You haven't flagged any questions yet.</p>`;
+          } else {
+            quizState.flagged.forEach((mcq) => {
+              const item = document.createElement('details');
+              item.className = 'rounded-md border p-4';
+              item.innerHTML = `
+                <summary class="font-medium cursor-pointer">${escapeHtml(mcq.question)}</summary>
+                <div class="mt-4 space-y-3 text-sm">
+                  <p class="font-bold text-green-600 dark:text-green-400">Answer: ${escapeHtml(mcq.options?.[mcq.correctAnswerIndex] || '')}</p>
+                  <div>${renderTextWithKeywords(mcq.explanation?.correctExplanation, mcq.explanation?.keywords)}</div>
+                  <button type="button" class="unflag-btn h-8 px-3 rounded-md border text-xs">Unflag</button>
+                </div>
+              `;
+              item.querySelector('.unflag-btn').addEventListener('click', () => toggleFlag(mcq));
+              list.appendChild(item);
+            });
+          }
+          card.querySelector('#back-setup').addEventListener('click', () => { quizState.showFlagged = false; renderQuiz(); });
+          quizRoot.appendChild(card);
+          return;
+        }
+
+        // Quiz Setup Form
+        const availableSubtopics = [];
+        const seenSt = new Set();
+        COURSES.filter((c) => quizState.selectedCourses.includes(c.name)).forEach((c) => {
+          c.subtopics.forEach((st) => {
+            if (!seenSt.has(st.name)) { seenSt.add(st.name); availableSubtopics.push(st); }
+          });
+        });
+        const availableConcepts = [...new Set(
+          availableSubtopics.filter((st) => quizState.selectedSubtopics.includes(st.name)).flatMap((st) => st.concepts)
+        )];
+
+        const card = document.createElement('div');
+        card.className = 'mx-auto max-w-2xl rounded-lg border bg-card text-card-foreground shadow-lg p-6 space-y-6';
+        const remainingFree = Math.max(0, FREE_QUESTION_LIMIT - quizState.generatedCount);
+        card.innerHTML = `
+          <div class="text-center space-y-1.5">
+            <h2 class="font-headline text-3xl font-semibold">Create Your Quiz</h2>
+            <p class="text-sm text-muted-foreground">
+              Select your course, topic, and exam type to generate a custom quiz.${!quizState.hasUnlocked ? ` You have ${remainingFree} free questions remaining.` : ''}
+            </p>
+          </div>
+          <form id="quiz-setup-form" class="space-y-6"></form>
+        `;
+        const form = card.querySelector('#quiz-setup-form');
+
+        form.appendChild(buildMultiSelect('courses', 'Medical Course(s)', COURSES.map((c) => ({ value: c.name, label: c.name })), quizState.selectedCourses, (next) => {
+          quizState.selectedCourses = next; quizState.selectedSubtopics = []; quizState.selectedConcepts = []; renderQuiz();
+        }, 'Select courses'));
+
+        if (quizState.selectedCourses.includes('Other (specify)')) {
+          const d = document.createElement('div');
+          d.innerHTML = `<label class="block text-sm font-medium mb-2">Specify Course Name</label><input id="custom-course" type="text" value="${escapeHtml(quizState.customCourse)}" placeholder="e.g., Immunology" class="flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm" />`;
+          d.querySelector('#custom-course').addEventListener('input', (e) => { quizState.customCourse = e.target.value; });
+          form.appendChild(d);
+        }
+
+        if (availableSubtopics.length > 0) {
+          const stItems = [...availableSubtopics.map((s) => ({ value: s.name, label: s.name })), { value: 'Other', label: 'Other (Please specify)' }];
+          form.appendChild(buildMultiSelect('subtopics', 'Topic(s) / Sub-categor(ies)', stItems, quizState.selectedSubtopics, (next) => {
+            quizState.selectedSubtopics = next; quizState.selectedConcepts = []; renderQuiz();
+          }, 'Select topics'));
+        }
+
+        if (quizState.selectedSubtopics.includes('Other')) {
+          const d = document.createElement('div');
+          d.innerHTML = `<label class="block text-sm font-medium mb-2">Custom Topic</label><input id="custom-topic" type="text" value="${escapeHtml(quizState.customTopic)}" placeholder="e.g., Kreb's Cycle" class="flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm" />`;
+          d.querySelector('#custom-topic').addEventListener('input', (e) => { quizState.customTopic = e.target.value; });
+          form.appendChild(d);
+        }
+
+        if (availableConcepts.length > 0) {
+          form.appendChild(buildMultiSelect('concepts', 'Key Concept(s)', availableConcepts, quizState.selectedConcepts, (next) => {
+            quizState.selectedConcepts = next; renderQuiz();
+          }, 'Select key concepts'));
+        }
+
+        form.appendChild(buildMultiSelect('examTypes', 'Exam Type(s)', EXAM_TYPES, quizState.selectedExamTypes, (next) => {
+          quizState.selectedExamTypes = next; renderQuiz();
+        }, 'Select exam types'));
+
+        if (quizState.selectedExamTypes.includes('Post-graduate')) {
+          form.appendChild(buildMultiSelect('pgLevels', 'Post-graduate Level(s)', PG_LEVELS, quizState.selectedPgLevels, (next) => {
+            quizState.selectedPgLevels = next; renderQuiz();
+          }, 'Select levels'));
+        }
+
+        if (quizState.selectedExamTypes.includes('Other (specify)')) {
+          const d = document.createElement('div');
+          d.innerHTML = `<label class="block text-sm font-medium mb-2">Specify Exam Type</label><input id="custom-exam" type="text" value="${escapeHtml(quizState.customExamType)}" placeholder="e.g., Australian Medical Council" class="flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm" />`;
+          d.querySelector('#custom-exam').addEventListener('input', (e) => { quizState.customExamType = e.target.value; });
+          form.appendChild(d);
+        }
+
+        form.appendChild(buildMultiSelect('difficulties', 'Difficulty Level(s)', DIFFICULTIES, quizState.selectedDifficulties, (next) => {
+          quizState.selectedDifficulties = next; renderQuiz();
+        }, 'Select difficulty levels'));
+
+        const sliderWrap = document.createElement('div');
+        sliderWrap.innerHTML = `
+          <label class="block text-sm font-medium mb-2">Number of Questions: <span id="num-q-label">${quizState.numQuestions}</span></label>
+          <input id="num-q-slider" type="range" min="1" max="30" value="${quizState.numQuestions}" class="w-full accent-primary cursor-pointer" />
+        `;
+        sliderWrap.querySelector('#num-q-slider').addEventListener('input', (e) => {
+          quizState.numQuestions = parseInt(e.target.value, 10);
+          sliderWrap.querySelector('#num-q-label').textContent = quizState.numQuestions;
+        });
+        form.appendChild(sliderWrap);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex flex-col sm:flex-row gap-4';
+        actions.innerHTML = `
+          <button type="submit" id="create-quiz-btn" class="flex-1 h-11 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50" ${quizState.isLoading ? 'disabled' : ''}>
+            ${quizState.isLoading ? 'Creating Quiz...' : 'Create Quiz'}
+          </button>
+          <button type="button" id="view-flagged-btn" class="flex-1 h-11 rounded-md bg-secondary text-secondary-foreground text-sm font-medium disabled:opacity-50" ${quizState.flagged.length === 0 ? 'disabled' : ''}>
+            View Flagged (${quizState.flagged.length})
+          </button>
+        `;
+        actions.querySelector('#view-flagged-btn').addEventListener('click', () => { quizState.showFlagged = true; renderQuiz(); });
+        form.appendChild(actions);
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!quizState.hasUnlocked && quizState.generatedCount >= FREE_QUESTION_LIMIT) {
+            quizState.isLocked = true; renderQuiz(); return;
+          }
+          if (!quizState.selectedCourses.length) return showToast('Validation Error', 'Please select at least one course.', 'destructive');
+          if (availableSubtopics.length && !quizState.selectedSubtopics.length) return showToast('Validation Error', 'Please select at least one topic.', 'destructive');
+          if (!quizState.selectedExamTypes.length) return showToast('Validation Error', 'Please select at least one exam type.', 'destructive');
+          if (!quizState.selectedDifficulties.length) return showToast('Validation Error', 'Please select at least one difficulty level.', 'destructive');
+
+          const topicParts = [];
+          if (quizState.selectedConcepts.length) topicParts.push(...quizState.selectedConcepts);
+          else if (quizState.selectedSubtopics.length) topicParts.push(...quizState.selectedSubtopics.filter((s) => s !== 'Other'));
+          if (quizState.selectedSubtopics.includes('Other') && quizState.customTopic.trim()) topicParts.push(quizState.customTopic.trim());
+          COURSES.filter((c) => quizState.selectedCourses.includes(c.name) && c.subtopics.length === 0 && c.name !== 'Other (specify)')
+            .forEach((c) => { if (!topicParts.includes(c.name)) topicParts.push(c.name); });
+          if (quizState.selectedCourses.includes('Other (specify)') && quizState.customCourse.trim()) topicParts.push(quizState.customCourse.trim());
+          if (!topicParts.length) topicParts.push(...quizState.selectedCourses.filter((c) => c !== 'Other (specify)'));
+
+          const examParts = quizState.selectedExamTypes.filter((t) => t !== 'Post-graduate' && t !== 'Other (specify)');
+          if (quizState.selectedExamTypes.includes('Post-graduate') && quizState.selectedPgLevels.length) {
+            examParts.push(`Post-graduate (${quizState.selectedPgLevels.join('/')})`);
+          }
+          if (quizState.selectedExamTypes.includes('Other (specify)') && quizState.customExamType.trim()) {
+            examParts.push(quizState.customExamType.trim());
+          }
+          const examProfile = `${examParts.join(', ')}, with ${quizState.selectedDifficulties.join('/')} difficulty`;
+
+          quizState.isLoading = true;
+          renderQuiz();
+          try {
+            const result = await callApi('/api/generate-mcq', {
+              topic: topicParts.join(', '),
+              numQuestions: quizState.numQuestions,
+              examProfile,
+            });
+            if (result.mcqs && result.mcqs.length) {
+              quizState.mcqs = result.mcqs.map((m) => ({ ...m, id: genId() }));
+              quizState.currentIndex = 0;
+              quizState.answers = [];
+              quizState.quizComplete = false;
+              if (!quizState.hasUnlocked) {
+                quizState.generatedCount += quizState.mcqs.length;
+                safeStorageSet('medExamineGeneratedCount', String(quizState.generatedCount));
+              }
+            } else {
+              showToast('No Questions Created', 'Could not create questions for this topic.', 'destructive');
+            }
+          } catch (err) {
+            console.error(err);
+            showToast('Error Generating Quiz', err.message, 'destructive');
+          } finally {
+            quizState.isLoading = false;
+            renderQuiz();
+          }
+        });
+
+        quizRoot.appendChild(card);
+      }
+
+      renderQuiz();
+
+      // --- 2. Keyword Explainer ---
+      document.getElementById('keyword-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const keyword = document.getElementById('keyword-input').value.trim();
+        const out = document.getElementById('keyword-output');
+        const btn = document.getElementById('keyword-submit');
+        btn.disabled = true; btn.textContent = 'Explaining...';
+        out.innerHTML = '';
+        try {
+          const res = await callApi('/api/explain-keyword', { keyword });
+          const card = document.createElement('div');
+          card.className = 'rounded-lg border bg-muted/50 p-6 space-y-4';
+          const hdr = document.createElement('div');
+          hdr.className = 'flex justify-between items-center';
+          hdr.innerHTML = '<h3 class="text-lg font-semibold">Explanation</h3>';
+          hdr.appendChild(createListenButton(res.explanation));
+          const body = document.createElement('div');
+          body.className = 'text-sm leading-relaxed';
+          body.innerHTML = renderTextWithKeywords(res.explanation, res.keywords);
+          card.append(hdr, body);
+          out.appendChild(card);
+        } catch (err) {
+          console.error(err);
+          showToast('Error', err.message, 'destructive');
+        } finally {
+          btn.disabled = false; btn.textContent = 'Explain Term';
+        }
+      });
+
+      // --- 3. Document Interpreter ---
+      let docDataUri = null;
+      const docInput = document.getElementById('doc-file-input');
+      const docSubmit = document.getElementById('doc-submit');
+      document.getElementById('doc-dropzone').addEventListener('click', () => docInput.click());
+      docInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const ok = file.type === 'application/pdf' || file.type === 'text/plain' || /\.(pdf|txt)$/i.test(file.name);
+        if (!ok) return showToast('Invalid File Type', 'Please select a .pdf or .txt file.', 'destructive');
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          docDataUri = reader.result;
+          document.getElementById('doc-file-label').textContent = file.name;
+          docSubmit.disabled = false;
+        };
+        reader.readAsDataURL(file);
+      });
+      docSubmit.addEventListener('click', async () => {
+        if (!docDataUri) return;
+        const out = document.getElementById('doc-output');
+        docSubmit.disabled = true; docSubmit.textContent = 'Analyzing...';
+        try {
+          const res = await callApi('/api/interpret-document', {
+            documentDataUri: docDataUri,
+            question: document.getElementById('doc-question').value.trim() || undefined,
+          });
+          out.className = 'rounded-lg border bg-muted/50 p-4 text-left space-y-4 text-sm';
+          out.innerHTML = `
+            ${res.answer ? `<div class="bg-primary/10 p-3 rounded-md"><strong>Answer:</strong><div>${renderTextWithKeywords(res.answer, res.keywords)}</div></div>` : ''}
+            <div><strong>Summary:</strong><div>${renderTextWithKeywords(res.summary, res.keywords)}</div></div>
+            <div><strong>Key Points:</strong><ul class="list-disc pl-5 mt-1 space-y-1">${(res.keyPoints || []).map((p) => `<li>${renderTextWithKeywords(p, res.keywords)}</li>`).join('')}</ul></div>
+          `;
+        } catch (err) {
+          console.error(err);
+          showToast('Error', err.message, 'destructive');
+        } finally {
+          docSubmit.disabled = false; docSubmit.textContent = 'Interpret Document';
+        }
+      });
+
+      // --- 4. Image Interpreter ---
+      let imgDataUri = null;
+      const imgInput = document.getElementById('img-file-input');
+      const imgSubmit = document.getElementById('img-submit');
+      document.getElementById('img-dropzone').addEventListener('click', () => imgInput.click());
+      imgInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file || !file.type.startsWith('image/')) return showToast('Invalid File', 'Please select an image file.', 'destructive');
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          imgDataUri = reader.result;
+          document.getElementById('img-preview-container').innerHTML = `<img src="${imgDataUri}" alt="Preview" class="max-h-full max-w-full object-contain rounded" />`;
+          imgSubmit.disabled = false;
+        };
+        reader.readAsDataURL(file);
+      });
+      imgSubmit.addEventListener('click', async () => {
+        if (!imgDataUri) return;
+        const out = document.getElementById('img-output');
+        imgSubmit.disabled = true; imgSubmit.textContent = 'Analyzing...';
+        try {
+          const res = await callApi('/api/interpret-image', {
+            photoDataUri: imgDataUri,
+            notes: document.getElementById('img-notes').value.trim() || undefined,
+          });
+          out.className = 'rounded-lg border bg-muted/50 p-4 text-left space-y-3 text-sm';
+          out.innerHTML = '';
+          const hdr = document.createElement('div');
+          hdr.className = 'flex justify-between items-center';
+          hdr.innerHTML = '<strong>Interpretation</strong>';
+          hdr.appendChild(createListenButton(res.interpretation));
+          const body = document.createElement('div');
+          body.innerHTML = renderTextWithKeywords(res.interpretation, res.keywords);
+          out.append(hdr, body);
+        } catch (err) {
+          console.error(err);
+          showToast('Error', err.message, 'destructive');
+        } finally {
+          imgSubmit.disabled = false; imgSubmit.textContent = 'Interpret Image';
+        }
+      });
+
+      // --- 5. Lab Value Interpreter ---
+      let labImgUri = null;
+      const labInput = document.getElementById('lab-file-input');
+      document.getElementById('lab-dropzone').addEventListener('click', () => labInput.click());
+      labInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file || !file.type.startsWith('image/')) return showToast('Invalid File', 'Please select an image file.', 'destructive');
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          labImgUri = reader.result;
+          document.getElementById('lab-preview-container').innerHTML = `<img src="${labImgUri}" alt="Lab preview" class="max-h-full max-w-full object-contain rounded" />`;
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('lab-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const testName = document.getElementById('lab-test-name').value.trim() || undefined;
+        const testValue = document.getElementById('lab-test-value').value.trim() || undefined;
+        if (!testName && !labImgUri) return showToast('Input Required', 'Enter a test name or upload an image.', 'destructive');
+        const btn = document.getElementById('lab-submit');
+        const out = document.getElementById('lab-output');
+        btn.disabled = true; btn.textContent = 'Interpreting...'; out.innerHTML = '';
+        try {
+          const res = await callApi('/api/interpret-lab-value', { testName, testValue, photoDataUri: labImgUri || undefined });
+          const card = document.createElement('div');
+          card.className = 'rounded-lg border bg-muted/50 p-6 space-y-4 text-sm';
+          const hdr = document.createElement('div');
+          hdr.className = 'flex justify-between items-center';
+          hdr.innerHTML = '<h3 class="text-lg font-semibold">Interpretation</h3>';
+          hdr.appendChild(createListenButton(res.interpretation));
+          const body = document.createElement('div');
+          body.innerHTML = renderTextWithKeywords(res.interpretation, res.keywords);
+          const disc = document.createElement('div');
+          disc.className = 'border-l-4 border-yellow-500 bg-yellow-500/10 p-3 rounded-r-md text-xs';
+          disc.textContent = res.disclaimer || '';
+          card.append(hdr, body, disc);
+          out.appendChild(card);
+        } catch (err) {
+          console.error(err);
+          showToast('Error', err.message, 'destructive');
+        } finally {
+          btn.disabled = false; btn.textContent = 'Interpret';
+        }
+      });
+
+      // --- 6. Drug Formulary Lookup ---
+      document.getElementById('drug-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const drugName = document.getElementById('drug-name-input').value.trim();
+        const country = document.getElementById('drug-country-select').value;
+        const btn = document.getElementById('drug-submit');
+        const out = document.getElementById('drug-output');
+        btn.disabled = true; btn.textContent = 'Looking Up...'; out.innerHTML = '';
+        try {
+          const res = await callApi('/api/lookup-drug-info', { drugName, country });
+          const card = document.createElement('div');
+          card.className = 'rounded-lg border bg-muted/50 p-6 space-y-4 text-sm';
+          const hdr = document.createElement('div');
+          hdr.className = 'flex justify-between items-start gap-4';
+          hdr.innerHTML = `<div><h3 class="text-lg font-semibold">${escapeHtml(drugName)} in ${escapeHtml(country)}</h3><p class="text-muted-foreground mt-1">${renderTextWithKeywords(res.summary, res.keywords)}</p></div>`;
+          hdr.appendChild(createListenButton(`${res.summary}. Indications: ${res.indications}. Dosing: ${res.dosing}. Side Effects: ${res.sideEffects}`));
+          const sections = document.createElement('div');
+          sections.className = 'space-y-3';
+          sections.innerHTML = `
+            <details open class="border-b pb-2"><summary class="font-semibold cursor-pointer">Indications</summary><div class="mt-2">${renderTextWithKeywords(res.indications, res.keywords)}</div></details>
+            <details open class="border-b pb-2"><summary class="font-semibold cursor-pointer">Dosing</summary><div class="mt-2">${renderTextWithKeywords(res.dosing, res.keywords)}</div></details>
+            <details class="border-b pb-2"><summary class="font-semibold cursor-pointer">Side Effects</summary><div class="mt-2">${renderTextWithKeywords(res.sideEffects, res.keywords)}</div></details>
+            <div class="border-l-4 border-yellow-500 bg-yellow-500/10 p-3 rounded-r-md text-xs">${escapeHtml(res.disclaimer || '')}</div>
+          `;
+          card.append(hdr, sections);
+          out.appendChild(card);
+        } catch (err) {
+          console.error(err);
+          showToast('Error', err.message, 'destructive');
+        } finally {
+          btn.disabled = false; btn.textContent = 'Look Up';
+        }
+      });
+    })();
+
+    // Installable app
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    let installPrompt = null;
+    const installBtn = document.getElementById('install-btn');
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; installBtn.classList.remove('hidden'); });
+    installBtn.addEventListener('click', async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null; installBtn.classList.add('hidden');
+    });
+    window.addEventListener('appinstalled', () => installBtn.classList.add('hidden'));
+  </script>
+</body>
+</html>
