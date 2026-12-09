@@ -383,13 +383,16 @@
     <div class="container max-w-screen-2xl grid grid-cols-1 md:grid-cols-3 gap-8">
       <div class="md:col-span-2 text-sm text-muted-foreground">
         <h3 class="font-headline text-lg font-semibold text-foreground mb-3">About the Author &amp; Developer</h3>
-        <p class="text-base font-semibold text-foreground mb-1">
-          Dr Olisa Montfort Uche <span class="font-normal text-muted-foreground">MBBS, FMCPSych</span>
-        </p>
+        <div class="flex items-center gap-4 mb-3" style="display:flex;align-items:center;gap:1rem">
+          <img src="author_photo.jpg" alt="Dr Olisa Montfort Uche" width="72" height="72" loading="lazy" class="h-[72px] w-[72px] flex-none rounded-full object-cover border-2 border-primary/40" style="width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none" />
+          <p class="text-base font-semibold text-foreground">
+            Dr Olisa Montfort Uche <span class="font-normal text-muted-foreground">MBBS, FMCPsych</span>
+          </p>
+        </div>
         <div class="space-y-1">
           <p>Consultant Neuro-Psychiatrist, Federal Neuropsychiatric Hospital Enugu, Nigeria.</p>
           <p>Visiting Consultant and Clinical Head, Neuropsychiatric Hospital Nawfia, Nigeria.</p>
-          <p>Adjunct Lecturer 1, College of Medicine, Enugu State University of Science and Technology, Enugu, Nigeria.</p>
+          <p>Adjunct Senior Lecturer, College of Medicine, Enugu State University of Science and Technology, Enugu, Nigeria.</p>
           <p>Addiction Expert and Consultant Telepsychiatrist to several Mental Rehabilitation Centre in South East Nigeria.</p>
           <p>Creator of MedExamine and other medical applications.</p>
         </div>
@@ -637,7 +640,13 @@
             return;
           }
           window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(text);
+          const spoken = String(text)
+            .replace(/×\s?10⁹\/L/g, ' times ten to the ninth per litre')
+            .replace(/µmol\/L/g, ' micromoles per litre').replace(/mmol\/L/g, ' millimoles per litre')
+            .replace(/pmol\/L/g, ' picomoles per litre').replace(/mIU\/L/g, ' milli-units per litre')
+            .replace(/g\/dL/g, ' grams per decilitre').replace(/mL\/min/g, ' millilitres per minute')
+            .replace(/mg\/kg/g, ' milligrams per kilogram').replace(/(\d)\s?fL\b/g, '$1 femtolitres');
+          const utterance = new SpeechSynthesisUtterance(spoken);
           utterance.onend = () => { speaking = false; btn.textContent = label; };
           utterance.onerror = () => { speaking = false; btn.textContent = label; };
           speaking = true;
@@ -1324,7 +1333,7 @@
           sections.innerHTML = `
             <details open class="border-b pb-2"><summary class="font-semibold cursor-pointer">Indications</summary><div class="mt-2">${renderTextWithKeywords(res.indications, res.keywords)}</div></details>
             <details open class="border-b pb-2"><summary class="font-semibold cursor-pointer">Dosing</summary><div class="mt-2">${renderTextWithKeywords(res.dosing, res.keywords)}</div></details>
-            <details class="border-b pb-2"><summary class="font-semibold cursor-pointer">Side Effects</summary><div class="mt-2">${renderTextWithKeywords(res.sideEffects, res.keywords)}</div></details>
+            <details open class="border-b pb-2"><summary class="font-semibold cursor-pointer">Side Effects</summary><div class="mt-2">${renderTextWithKeywords(res.sideEffects, res.keywords)}</div></details>
             <div class="border-l-4 border-yellow-500 bg-yellow-500/10 p-3 rounded-r-md text-xs">${escapeHtml(res.disclaimer || '')}</div>
           `;
           card.append(hdr, sections);

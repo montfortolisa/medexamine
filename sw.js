@@ -1,6 +1,6 @@
 // MedExamine service worker: makes the app installable and opens it quickly.
 // AI answers always come fresh from the server (never cached).
-const CACHE = "medexamine-v3";
+const CACHE = "medexamine-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
