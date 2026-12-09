@@ -426,6 +426,12 @@
 
       const FREE_QUESTION_LIMIT = 30;
       const ACCESS_CODE = '1984';
+      const IS_PLAY_APP = (() => {
+        try {
+          if (document.referrer.startsWith('android-app://com.medyield.medexamine')) sessionStorage.setItem('mxPlayApp', '1');
+          return sessionStorage.getItem('mxPlayApp') === '1';
+        } catch (e) { return false; }
+      })();
 
       const COURSES = [
         { name: 'Anatomy', subtopics: [
@@ -716,7 +722,7 @@
         showFlagged: false,
         isLocked: false,
         generatedCount: parseInt(safeStorageGet('medExamineGeneratedCount', '0'), 10) || 0,
-        hasUnlocked: safeStorageGet('medExamineHasUnlocked') === 'true',
+        hasUnlocked: IS_PLAY_APP || safeStorageGet('medExamineHasUnlocked') === 'true',
         flagged: (() => {
           try {
             const raw = JSON.parse(safeStorageGet('medExamineFlaggedQuestions', '[]'));
